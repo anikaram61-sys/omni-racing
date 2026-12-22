@@ -40,3 +40,15 @@
 }
 
 @media(max-width:650px){.extra-controls{position:static;right:auto;top:auto;justify-content:center}.controls{position:relative}.canvas-hint{pointer-events:none}}
+
+/* V0.5 visual upgrade */
+.game-card{border-color:#526474;box-shadow:0 28px 85px #000a,0 0 0 1px #ffffff0b inset}
+.canvas-wrap canvas{filter:saturate(1.22) contrast(1.1) brightness(1.035)}
+.car-card{border-radius:10px;background:linear-gradient(145deg,#202f3b,#101820)}
+.car-card.selected{box-shadow:0 0 0 1px #c8f05a,0 9px 28px #c8f05218}
+.map-art{height:112px}
+.city-art{background:linear-gradient(#263e50 0%,#8d9ba0 62%,#37434a 63%,#1d252c 100%)}
+.dirt-art{background:linear-gradient(#b28b62 0%,#e0b988 53%,#806144 54%,#46372b 100%)}
+.snow-art{background:linear-gradient(#557d98 0%,#b5d0dc 58%,#eaf3f6 59%,#9fbac6 100%)}
+.status span:last-child{box-shadow:0 0 16px #c8f05a16}
+@media(max-width:650px){.map-art{height:82px}}
