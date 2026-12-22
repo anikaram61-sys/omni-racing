@@ -190,5 +190,5 @@ const bump=Math.sin(worldTravel*1.6)*.08+(map==='offroad'?Math.sin(worldTravel*4
 carRoot.position.y=.12+bump+Math.abs(steer)*.025;carRoot.rotation.z=roll;wheels.forEach((w,i)=>{if(importedWheels){w.rotation.x+=(i%2?-1:1)*move*1.7;}else{w.rotation.z-=move*1.7;w.position.y=.79+bump*.45+Math.sin(worldTravel*2+i)*.025;}});springs.forEach((s,i)=>{s.scale.y=1+bump*.4+Math.sin(worldTravel*2+i)*.04});
 speedEl.textContent=Math.round(speed)+' KM/H';}
 function animate(t){requestAnimationFrame(animate);const dt=(t-last)/1000||0;last=t;update(dt);renderer.render(scene,camera)}
-buildGarage();resize();reset();new ResizeObserver(resize).observe(canvas);requestAnimationFrame(animate);
+buildGarage();buildCar();resize();reset();new ResizeObserver(resize).observe(canvas);requestAnimationFrame(animate);
 })();
