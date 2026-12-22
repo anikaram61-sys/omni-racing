@@ -52,3 +52,7 @@
 .snow-art{background:linear-gradient(#557d98 0%,#b5d0dc 58%,#eaf3f6 59%,#9fbac6 100%)}
 .status span:last-child{box-shadow:0 0 16px #c8f05a16}
 @media(max-width:650px){.map-art{height:82px}}
+
+/* V0.6 real-time Three.js side-view */
+.canvas-wrap canvas{display:block;width:100%;height:clamp(280px,48vw,560px);aspect-ratio:auto;touch-action:none;background:#8ca9ba}
+@media(max-width:650px){.canvas-wrap canvas{height:clamp(280px,70vw,390px);aspect-ratio:auto}}
