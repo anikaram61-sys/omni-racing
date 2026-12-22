@@ -99,7 +99,12 @@ function render(){
  if(map==='city'){for(let i=0;i<14;i++){const sx=((i*155-cameraX*.72)%(w+180)+w+180)%(w+180)-40;const gy=terrainY(sx+cameraX*.72);ctx.fillStyle='#25343b';ctx.fillRect(sx,gy-48,4,48);ctx.fillStyle=isNight?'#fff0a0':'#f6d87a';ctx.fillRect(sx-8,gy-49,20,3);if(isNight){const lamp=ctx.createRadialGradient(sx,gy-48,1,sx,gy-48,34);lamp.addColorStop(0,'#ffe9a866');lamp.addColorStop(1,'#ffe9a800');ctx.fillStyle=lamp;ctx.fillRect(sx-34,gy-82,68,68)}}}
  else{for(let i=0;i<15;i++){const sx=((i*133-cameraX*.72)%(w+160)+w+160)%(w+160)-30;const gy=terrainY(sx+cameraX*.72);if(map==='snow'){ctx.fillStyle='#4b6a75';ctx.fillRect(sx,gy-32,3,32);ctx.fillStyle='#d9e8e9';ctx.beginPath();ctx.arc(sx,gy-40,13,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(sx-8,gy-31,10,0,Math.PI*2);ctx.fill()}else{ctx.fillStyle='#4b3828';ctx.fillRect(sx,gy-24,5,24);ctx.fillStyle='#4c6847';ctx.beginPath();ctx.arc(sx+2,gy-31,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#62784d';ctx.beginPath();ctx.arc(sx-7,gy-24,11,0,Math.PI*2);ctx.fill()}}}
  // Night ambience and warm headlight beams, kept behind the vehicles
- if(isNight){ctx.fillStyle='#06101d55';ctx.fillRect(0,0,w,h);if(map==='city'){ctx.fillStyle='#f7df9b';ctx.fillRect(w*.08,h*.72,3,3)}}
+ if(isNight){
+  ctx.fillStyle='#06101d55';ctx.fillRect(0,0,w,h);
+  const hx=player.x-cameraX+50,hy=player.y-8;
+  const beam=ctx.createLinearGradient(hx,hy,hx+260,hy+20);beam.addColorStop(0,'#fff2bd55');beam.addColorStop(1,'#fff2bd00');
+  ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(hx,hy-8);ctx.lineTo(hx+270,hy-85);ctx.lineTo(hx+270,hy+90);ctx.lineTo(hx,hy+5);ctx.closePath();ctx.fill();
+ }
  const ai={...player,x:player.x+Math.max(150,aiX),y:terrainY(player.x+aiX)-60};drawCar(ai.x-cameraX,ai.y,0,{...cars[1],color:'#aeb9c4'},.82,true);drawCar(player.x-cameraX,player.y,player.angle,cars[carIndex]);
  // speed streaks at high speed
  if(Math.abs(player.vx)>150){ctx.strokeStyle='#ffffff25';ctx.lineWidth=1;for(let i=0;i<9;i++){const yy=h*.25+i*13;ctx.beginPath();ctx.moveTo((i*71+cameraX*.5)%w,yy);ctx.lineTo((i*71+cameraX*.5)%w-24,yy);ctx.stroke()}}
