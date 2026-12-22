@@ -15,7 +15,7 @@ const cars=[
  {name:'Snow Rally',type:'RALLY / AWD',color:'#7eb9d5',mass:1360,power:10800,spring:138000,damp:1450,travel:31,grip:1.24,wheel:14}
 ];
 const maps={city:{title:'City Circuit',tag:'ASPHALT',base:390,amp:9,rough:0.22,grip:1.05,sky:'#263c4b',ground:'#303b43',accent:'#e5b95e'},offroad:{title:'Wildlands Run',tag:'DIRT / MUD / ROCK',base:390,amp:35,rough:1.5,grip:.76,sky:'#8a755e',ground:'#564334',accent:'#b5a078'},snow:{title:'Frostline Pass',tag:'SNOW / ICE',base:390,amp:24,rough:.85,grip:.55,sky:'#7896a8',ground:'#d8e6eb',accent:'#ffffff'}};
-let map='city',carIndex=6,keys={gas:false,brake:false},terrain=[],cameraX=0,last=0,player,aiX=0;
+let map='city',carIndex=6,keys={gas:false,brake:false},terrain=[],cameraX=0,last=0,player,aiX=0,isNight=false;
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);Object.values(maps).forEach(m=>m.base=r.height*.72);if(!player)reset();} 
 function terrainY(x){const i=Math.floor(x/35),f=x/35-i;const a=terrain[Math.max(0,Math.min(terrain.length-1,i))]??390,b=terrain[Math.max(0,Math.min(terrain.length-1,i+1))]??a;const s=f*f*(3-2*f);return a+(b-a)*s}
 function makeTerrain(){terrain=[];const m=maps[map];let y=m.base;for(let i=0;i<800;i++){let wave=Math.sin(i*.22)*m.amp*.45+Math.sin(i*.071)*m.amp*.55;let bump=(Math.random()-.5)*m.rough*12;if(map==='city')bump=(i%21===12?10:0)+(Math.random()-.5)*2; if(map==='offroad'&&i%27===15)bump+=25;if(map==='snow'&&i%33===18)bump+=15;y=m.base+wave+bump;terrain.push(y)}}
@@ -66,15 +66,21 @@ function drawCar(x,y,a,c,scale=1,ghost=false){
 function drawCloud(x,y,k=1){ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.fillStyle='#ffffff18';ctx.beginPath();ctx.arc(0,0,13,Math.PI,0);ctx.arc(16,-7,18,Math.PI,0);ctx.arc(37,0,13,Math.PI,0);ctx.lineTo(49,8);ctx.lineTo(-12,8);ctx.closePath();ctx.fill();ctx.restore()}
 function render(){
  const w=canvas.clientWidth,h=canvas.clientHeight,m=maps[map];ctx.clearRect(0,0,w,h);
- const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,map==='city'?'#142d42':map==='snow'?'#6c91aa':'#b77d52');sky.addColorStop(.62,map==='city'?'#8295a0':map==='snow'?'#d7e5ec':'#e0b17a');sky.addColorStop(1,map==='snow'?'#c5d8e2':'#9b795a');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ const sky=ctx.createLinearGradient(0,0,0,h);
+ if(isNight){sky.addColorStop(0,'#050b1b');sky.addColorStop(.58,map==='snow'?'#233b52':'#17263b');sky.addColorStop(1,'#26313b')}
+ else{sky.addColorStop(0,map==='city'?'#142d42':map==='snow'?'#6c91aa':'#b77d52');sky.addColorStop(.62,map==='city'?'#8295a0':map==='snow'?'#d7e5ec':'#e0b17a');sky.addColorStop(1,map==='snow'?'#c5d8e2':'#9b795a')}
+ ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
  // sun glow and drifting clouds
- const sunX=w*.78-cameraX*.035;const sunY=h*.19;const glow=ctx.createRadialGradient(sunX,sunY,5,sunX,sunY,85);glow.addColorStop(0,map==='snow'?'#ffffffbb':'#ffe6ad88');glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(sunX-90,sunY-90,180,180);ctx.fillStyle=map==='snow'?'#f8fcff':'#ffe4b2';ctx.beginPath();ctx.arc(sunX,sunY,19,0,Math.PI*2);ctx.fill();
+ const sunX=w*.78-cameraX*.035,sunY=h*.19;
+ if(isNight){ctx.fillStyle='#f0f3ff';ctx.beginPath();ctx.arc(sunX,sunY,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#101d31';ctx.beginPath();ctx.arc(sunX+7,sunY-5,13,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<65;i++){const sx=(i*83+19)%w,sy=(i*47+11)%(h*.48);ctx.fillStyle=i%4?'#dceaff99':'#ffffff';ctx.fillRect(sx,sy,i%5===0?2:1,i%5===0?2:1)}
+ }else{const glow=ctx.createRadialGradient(sunX,sunY,5,sunX,sunY,85);glow.addColorStop(0,map==='snow'?'#ffffffbb':'#ffe6ad88');glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(sunX-90,sunY-90,180,180);ctx.fillStyle=map==='snow'?'#f8fcff':'#ffe4b2';ctx.beginPath();ctx.arc(sunX,sunY,19,0,Math.PI*2);ctx.fill()}
  for(let i=0;i<6;i++)drawCloud(((i*177-cameraX*.08)%(w+180)+w+180)%(w+180)-70,35+(i%3)*37,.7+(i%3)*.18);
  // far horizon silhouettes
  ctx.save();ctx.translate(-cameraX*.12,0);
  if(map==='city'){
-  for(let i=0;i<32;i++){const x=i*95,bh=65+(i*43%115),top=h*.53-bh;ctx.fillStyle=i%3===0?'#344b5a':i%3===1?'#405766':'#293f4d';ctx.fillRect(x,top,75,bh+90);ctx.fillStyle='#f5dca066';for(let yy=top+13;yy<top+bh;yy+=19)for(let xx=x+10;xx<x+66;xx+=17)ctx.fillRect(xx,yy,7,9);ctx.fillStyle='#263743';ctx.fillRect(x+32,top-12,3,12)}
-  ctx.fillStyle='#526873';ctx.fillRect(0,h*.66,w*3,3);
+  for(let i=0;i<32;i++){const x=i*95,bh=65+(i*43%115),top=h*.53-bh;ctx.fillStyle=isNight?(i%3===0?'#101b2b':i%3===1?'#18263a':'#0c1726'):(i%3===0?'#344b5a':i%3===1?'#405766':'#293f4d');ctx.fillRect(x,top,75,bh+90);ctx.fillStyle=isNight?'#ffd77a': '#f5dca066';for(let yy=top+13;yy<top+bh;yy+=19)for(let xx=x+10;xx<x+66;xx+=17){if(!isNight||((xx+yy+i)%3!==0))ctx.fillRect(xx,yy,7,9)}ctx.fillStyle=isNight?'#24354a':'#263743';ctx.fillRect(x+32,top-12,3,12)}
+  ctx.fillStyle=isNight?'#27394b':'#526873';ctx.fillRect(0,h*.66,w*3,3);
  }else{
   for(let i=0;i<28;i++){const x=i*145,peak=h*.35-(i%4)*19;ctx.fillStyle=map==='snow'?(i%2?'#9fb8c5':'#829eae'):(i%2?'#75634d':'#5d5847');ctx.beginPath();ctx.moveTo(x,h*.75);ctx.lineTo(x+65,peak);ctx.lineTo(x+145,h*.75);ctx.closePath();ctx.fill();if(map==='snow'){ctx.fillStyle='#edf6f8';ctx.beginPath();ctx.moveTo(x+65,peak);ctx.lineTo(x+43,peak+49);ctx.lineTo(x+83,peak+43);ctx.closePath();ctx.fill()}}
  }
@@ -83,15 +89,22 @@ function render(){
  ctx.beginPath();ctx.moveTo(0,h);for(let sx=0;sx<=w;sx+=4)ctx.lineTo(sx,terrainY(sx+cameraX));ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=m.ground;ctx.fill();
  ctx.strokeStyle=map==='snow'?'#f7ffff':map==='city'?'#d0d5d4':'#c6a078';ctx.lineWidth=5;ctx.stroke();
  // road surface detail / ruts / snow flecks
- for(let sx=0;sx<w;sx+=18){const wx=sx+cameraX,gy=terrainY(wx);if(map==='city'){ctx.fillStyle='#ffffff17';ctx.fillRect(sx,gy+9,11,2);if(Math.floor(wx/18)%7===0){ctx.fillStyle='#f4d36a';ctx.fillRect(sx,gy+23,9,2)}}else if(map==='offroad'){ctx.fillStyle=Math.sin(wx*.13)>.55?'#c7a77b66':'#34291f55';ctx.beginPath();ctx.ellipse(sx,gy+8,5+(Math.sin(wx)*2),2.5,0,0,Math.PI*2);ctx.fill();if(Math.floor(wx/18)%9===0){ctx.fillStyle='#887b69';ctx.beginPath();ctx.ellipse(sx+7,gy+3,7,4,.2,0,Math.PI*2);ctx.fill()}}else{ctx.fillStyle='#ffffff88';ctx.fillRect(sx,gy+8,12,2);ctx.fillStyle='#a9c5d2';ctx.fillRect(sx+4,gy+16,4,1)}}
+ if(map==='city'){
+  // raised curb, road edge and broken center divider following the road profile
+  for(let sx=0;sx<w;sx+=8){const gy=terrainY(sx+cameraX);ctx.fillStyle=isNight?'#d4dce055':'#f1f0dc88';ctx.fillRect(sx,gy+17,8,2)}
+  for(let sx=0;sx<w;sx+=1){const wx=sx+cameraX;if(Math.floor(wx/76)%2===0){const gy=terrainY(wx);ctx.fillStyle=isNight?'#e8e7c9cc':'#f3edc9';ctx.fillRect(sx,gy+42,Math.min(38,w-sx),3)}}
+ }
+ for(let sx=0;sx<w;sx+=18){const wx=sx+cameraX,gy=terrainY(wx);if(map==='city'){ctx.fillStyle=isNight?'#9caab044':'#ffffff17';ctx.fillRect(sx,gy+9,11,2);if(Math.floor(wx/18)%7===0){ctx.fillStyle=isNight?'#f4c85a':'#f4d36a';ctx.fillRect(sx,gy+23,9,2)}}else if(map==='offroad'){ctx.fillStyle=Math.sin(wx*.13)>.55?'#c7a77b66':'#34291f55';ctx.beginPath();ctx.ellipse(sx,gy+8,5+(Math.sin(wx)*2),2.5,0,0,Math.PI*2);ctx.fill();if(Math.floor(wx/18)%9===0){ctx.fillStyle='#887b69';ctx.beginPath();ctx.ellipse(sx+7,gy+3,7,4,.2,0,Math.PI*2);ctx.fill()}}else{ctx.fillStyle='#ffffff88';ctx.fillRect(sx,gy+8,12,2);ctx.fillStyle='#a9c5d2';ctx.fillRect(sx+4,gy+16,4,1)}}
  // roadside objects with parallax
- if(map==='city'){for(let i=0;i<14;i++){const sx=((i*155-cameraX*.72)%(w+180)+w+180)%(w+180)-40;const gy=terrainY(sx+cameraX*.72);ctx.fillStyle='#25343b';ctx.fillRect(sx,gy-48,4,48);ctx.fillStyle='#f6d87a';ctx.fillRect(sx-8,gy-49,20,3)}}
+ if(map==='city'){for(let i=0;i<14;i++){const sx=((i*155-cameraX*.72)%(w+180)+w+180)%(w+180)-40;const gy=terrainY(sx+cameraX*.72);ctx.fillStyle='#25343b';ctx.fillRect(sx,gy-48,4,48);ctx.fillStyle=isNight?'#fff0a0':'#f6d87a';ctx.fillRect(sx-8,gy-49,20,3);if(isNight){const lamp=ctx.createRadialGradient(sx,gy-48,1,sx,gy-48,34);lamp.addColorStop(0,'#ffe9a866');lamp.addColorStop(1,'#ffe9a800');ctx.fillStyle=lamp;ctx.fillRect(sx-34,gy-82,68,68)}}}
  else{for(let i=0;i<15;i++){const sx=((i*133-cameraX*.72)%(w+160)+w+160)%(w+160)-30;const gy=terrainY(sx+cameraX*.72);if(map==='snow'){ctx.fillStyle='#4b6a75';ctx.fillRect(sx,gy-32,3,32);ctx.fillStyle='#d9e8e9';ctx.beginPath();ctx.arc(sx,gy-40,13,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(sx-8,gy-31,10,0,Math.PI*2);ctx.fill()}else{ctx.fillStyle='#4b3828';ctx.fillRect(sx,gy-24,5,24);ctx.fillStyle='#4c6847';ctx.beginPath();ctx.arc(sx+2,gy-31,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#62784d';ctx.beginPath();ctx.arc(sx-7,gy-24,11,0,Math.PI*2);ctx.fill()}}}
+ // Night ambience and warm headlight beams, kept behind the vehicles
+ if(isNight){ctx.fillStyle='#06101d55';ctx.fillRect(0,0,w,h);if(map==='city'){ctx.fillStyle='#f7df9b';ctx.fillRect(w*.08,h*.72,3,3)}}
  const ai={...player,x:player.x+Math.max(150,aiX),y:terrainY(player.x+aiX)-60};drawCar(ai.x-cameraX,ai.y,0,{...cars[1],color:'#aeb9c4'},.82,true);drawCar(player.x-cameraX,player.y,player.angle,cars[carIndex]);
  // speed streaks at high speed
  if(Math.abs(player.vx)>150){ctx.strokeStyle='#ffffff25';ctx.lineWidth=1;for(let i=0;i<9;i++){const yy=h*.25+i*13;ctx.beginPath();ctx.moveTo((i*71+cameraX*.5)%w,yy);ctx.lineTo((i*71+cameraX*.5)%w-24,yy);ctx.stroke()}}
  ctx.fillStyle='#071018bb';ctx.fillRect(w-146,12,132,42);ctx.fillStyle='#c8f05a';ctx.font='700 9px DM Sans';ctx.fillText('SUSPENSION LOAD',w-135,27);ctx.fillStyle='#eaf0f3';ctx.font='700 15px Barlow Condensed';ctx.fillText(cars[carIndex].travel+' MM TRAVEL',w-135,45);
 }function loop(t){const dt=(t-last)/1000||0;last=t;physics(dt);render();requestAnimationFrame(loop)}
 function bindHold(id,key){const el=document.getElementById(id);const down=e=>{e.preventDefault();keys[key]=true;el.classList.add('active')},up=e=>{e.preventDefault();keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up))}
-bindHold('gas','gas');bindHold('brake','brake');document.getElementById('reset').addEventListener('click',reset);document.querySelectorAll('.map-card').forEach(b=>b.addEventListener('click',()=>selectMap(b.dataset.map)));window.addEventListener('keydown',e=>{if(['ArrowRight','d','D'].includes(e.key))keys.gas=true;if(['ArrowLeft','a','A'].includes(e.key))keys.brake=true});window.addEventListener('keyup',e=>{if(['ArrowRight','d','D'].includes(e.key))keys.gas=false;if(['ArrowLeft','a','A'].includes(e.key))keys.brake=false});window.addEventListener('blur',()=>keys={gas:false,brake:false});buildGarage();reset();new ResizeObserver(resize).observe(canvas);requestAnimationFrame(loop);
+bindHold('gas','gas');bindHold('brake','brake');const lightBtn=document.getElementById('timeMode');if(lightBtn)lightBtn.addEventListener('click',()=>{isNight=!isNight;lightBtn.textContent=isNight?'☀ DAY':'☾ NIGHT';lightBtn.setAttribute('aria-pressed',String(isNight))});document.getElementById('reset').addEventListener('click',reset);document.querySelectorAll('.map-card').forEach(b=>b.addEventListener('click',()=>selectMap(b.dataset.map)));window.addEventListener('keydown',e=>{if(['ArrowRight','d','D'].includes(e.key))keys.gas=true;if(['ArrowLeft','a','A'].includes(e.key))keys.brake=true});window.addEventListener('keyup',e=>{if(['ArrowRight','d','D'].includes(e.key))keys.gas=false;if(['ArrowLeft','a','A'].includes(e.key))keys.brake=false});window.addEventListener('blur',()=>keys={gas:false,brake:false});buildGarage();reset();new ResizeObserver(resize).observe(canvas);requestAnimationFrame(loop);
 })();
