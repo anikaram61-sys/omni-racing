@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{'use strict';
 const canvas=document.getElementById('game'),speedEl=document.getElementById('speed'),mapTitle=document.getElementById('mapTitle'),surfaceTag=document.getElementById('surfaceTag');
-const cars=[['City Hatch','CITY / FWD','#f05b48',210,1.04],['Street Sedan','SPORT / RWD','#4c91d8',195,1.08],['Muscle V8','MUSCLE / RWD','#d99a43',260,.98],['Sport GT','GT / AWD','#d7dce1',245,1.16],['Super GT','SUPERCAR / AWD','#e4c64e',285,1.2],['Hyper R','HYPER / AWD','#a77be6',320,1.24],['Rally X','RALLY / AWD','#f1f0e9',225,1.12],['Desert 4x4','OFF-ROAD / 4WD','#d4a36a',205,1.08],['Offroad Pickup','PICKUP / 4WD','#68a58a',235,1.04],['Snow Rally','RALLY / AWD','#7eb9d5',230,1.15]].map(a=>({name:a[0],type:a[1],color:a[2],power:a[3],grip:a[4]}));
+const cars=[['Omni Metro','SPORT HATCH','#e65a46',210,1.04,'hatch'],['Omni Veyra','EXECUTIVE SEDAN','#4c91d8',225,1.08,'sedan'],['Omni Bravox','MUSCLE COUPE','#d99a43',275,.98,'muscle'],['Omni Aster GT','GRAND TOURER','#d7dce1',265,1.16,'gt'],['Omni Vortex','SUPERCAR AWD','#e4c64e',305,1.2,'super'],['Omni Xyron','HYPERCAR AWD','#a77be6',340,1.24,'hyper'],['Omni Rallix','RALLY AWD','#f1f0e9',235,1.12,'rally'],['Omni Terrax','LUXURY 4X4','#d4a36a',225,1.08,'suv'],['Omni Trailback','OFF-ROAD PICKUP','#68a58a',245,1.04,'pickup'],['Omni Frost RS','RALLY SPORT','#7eb9d5',250,1.15,'snow']].map(a=>({name:a[0],type:a[1],color:a[2],power:a[3],grip:a[4],style:a[5]}));
 const maps={city:{title:'City Circuit',tag:'ASPHALT',road:0x343a40,ground:0x344b42,sky:0x7898a8,grip:1},offroad:{title:'Wildlands Run',tag:'DIRT / ROCK',road:0x806044,ground:0x62503d,sky:0xb3916c,grip:.78},snow:{title:'Frostline Pass',tag:'SNOW / ICE',road:0xd8e2e5,ground:0xd5e4e9,sky:0x9bb9c9,grip:.58}};
 let map='city',carIndex=6,isNight=false,keys={gas:false,brake:false,left:false,right:false},speed=0,distance=0,steer=0,last=0,worldTravel=0;
 const scene=new THREE.Scene();scene.background=new THREE.Color(maps[map].sky);scene.fog=new THREE.Fog(maps[map].sky,28,95);
@@ -42,6 +42,19 @@ function buildCar(){
   }
   wheels=[];springs=[];carParts=[];
   const c=cars[carIndex];
+  const profiles={
+    hatch:{body:[[-2.15,.82],[-2.1,1.35],[-1.55,1.55],[-.92,1.63],[-.55,2.24],[.42,2.24],[.92,1.62],[1.75,1.52],[2.12,1.3],[2.18,.85]],roof:[[-.84,1.68],[-.5,2.18],[.4,2.18],[.82,1.68]],wheel:.51,axles:[-1.34,1.34]},
+    sedan:{body:[[-2.35,.84],[-2.3,1.28],[-1.8,1.52],[-1.18,1.57],[-.72,2.08],[.48,2.08],[1.02,1.58],[1.95,1.5],[2.32,1.23],[2.35,.85]],roof:[[-.9,1.65],[-.62,2.02],[.43,2.02],[.83,1.65]],wheel:.5,axles:[-1.52,1.52]},
+    muscle:{body:[[-2.42,.82],[-2.4,1.25],[-1.9,1.48],[-.85,1.55],[-.58,2.0],[.5,2.0],[.9,1.56],[1.95,1.48],[2.4,1.26],[2.42,.84]],roof:[[-.72,1.61],[-.47,1.94],[.43,1.94],[.78,1.61]],wheel:.55,axles:[-1.52,1.52]},
+    gt:{body:[[-2.42,.82],[-2.35,1.22],[-1.9,1.46],[-1.12,1.57],[-.75,2.04],[.52,2.04],[1.03,1.62],[1.9,1.48],[2.38,1.22],[2.42,.84]],roof:[[-.92,1.67],[-.59,1.99],[.44,1.99],[.86,1.67]],wheel:.52,axles:[-1.52,1.52]},
+    super:{body:[[-2.5,.78],[-2.48,1.12],[-1.9,1.42],[-1.08,1.5],[-.72,1.88],[.42,1.88],[.95,1.5],[1.92,1.4],[2.48,1.12],[2.5,.8]],roof:[[-.83,1.54],[-.52,1.83],[.36,1.83],[.8,1.54]],wheel:.53,axles:[-1.55,1.55]},
+    hyper:{body:[[-2.55,.76],[-2.52,1.08],[-1.95,1.37],[-1.05,1.45],[-.66,1.78],[.4,1.78],[.92,1.45],[1.96,1.36],[2.55,1.1],[2.58,.78]],roof:[[-.77,1.5],[-.48,1.74],[.32,1.74],[.74,1.5]],wheel:.54,axles:[-1.6,1.6]},
+    rally:{body:[[-2.3,.86],[-2.24,1.42],[-1.8,1.62],[-1.1,1.7],[-.82,2.2],[.45,2.2],[.98,1.72],[1.88,1.62],[2.25,1.4],[2.3,.88]],roof:[[-.92,1.78],[-.58,2.15],[.4,2.15],[.82,1.78]],wheel:.56,axles:[-1.42,1.42]},
+    suv:{body:[[-2.42,.9],[-2.4,1.62],[-1.9,1.8],[-1.35,1.83],[-1.05,2.48],[.75,2.48],[1.12,1.83],[2.05,1.76],[2.4,1.5],[2.42,.9]],roof:[[-1.02,1.9],[-.84,2.4],[.65,2.4],[.92,1.9]],wheel:.59,axles:[-1.52,1.52]},
+    pickup:{body:[[-2.5,.88],[-2.5,1.58],[-1.95,1.78],[-1.22,1.82],[-.9,2.38],[.22,2.38],[.62,1.84],[1.35,1.78],[2.45,1.72],[2.5,.88]],roof:[[-.96,1.9],[-.72,2.32],[.16,2.32],[.46,1.9]],wheel:.6,axles:[-1.55,1.55]},
+    snow:{body:[[-2.3,.86],[-2.24,1.4],[-1.8,1.6],[-1.1,1.67],[-.78,2.15],[.44,2.15],[.96,1.68],[1.9,1.58],[2.28,1.36],[2.3,.86]],roof:[[-.88,1.74],[-.55,2.1],[.4,2.1],[.82,1.74]],wheel:.56,axles:[-1.44,1.44]}
+  };
+  const profile=profiles[c.style]||profiles.hatch;
   const paint=new THREE.MeshPhysicalMaterial({color:new THREE.Color(c.color),roughness:.22,metalness:.72,clearcoat:1,clearcoatRoughness:.12});
   const dark=mat(0x10161b,.42,.35),rubber=mat(0x111315,.94),chrome=mat(0xb9c6cc,.2,.9);
   const blackGlass=new THREE.MeshPhysicalMaterial({color:0x182b38,roughness:.12,metalness:.22,transparent:true,opacity:.68,clearcoat:1});
@@ -51,15 +64,16 @@ function buildCar(){
   const brakeMat=mat(0x7d8589,.3,.85),caliperMat=mat(0xb52f27,.42,.55);
   const add=(geo,material,x,y,z,rz=0)=>{const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=true;o.receiveShadow=true;carRoot.add(o);return o};
   const box=(x,y,z,sx,sy,sz,material,rz=0)=>add(new THREE.BoxGeometry(sx,sy,sz),material,x,y,z,rz);
-  const body=extrudedShape([[-2.2,.83],[-2.18,1.22],[-1.88,1.48],[-1.15,1.56],[-.82,2.18],[-.45,2.35],[.52,2.34],[.95,1.68],[1.68,1.55],[2.12,1.35],[2.2,.9]],1.18,paint);
+  const body=extrudedShape(profile.body,1.18,paint);
   carRoot.add(body);carParts.push(body);
   // Sculpted roof and two separate side windows.
-  const roof=extrudedShape([[-.78,1.72],[-.48,2.24],[.43,2.24],[.83,1.72]],1.02,paint);
+  const roof=extrudedShape(profile.roof,1.02,paint);
   carRoot.add(roof);
   const sideWindowMat=new THREE.MeshPhysicalMaterial({color:0x8db5c8,roughness:.13,metalness:.2,transparent:true,opacity:.48,clearcoat:1,side:THREE.DoubleSide});
   const sidePane=(pts,z)=>{const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>s.lineTo(p[0],p[1]));s.closePath();const o=new THREE.Mesh(new THREE.ShapeGeometry(s),sideWindowMat);o.position.z=z;o.castShadow=false;carRoot.add(o);return o};
-  sidePane([[-.68,1.78],[-.43,2.15],[-.08,2.15],[-.08,1.78]],.603);
-  sidePane([[.03,1.78],[.03,2.15],[.39,2.15],[.72,1.78]],.603);
+  const winY=profile.roof[1][1]-.08,winBase=profile.roof[0][1]+.08;
+  sidePane([[profile.roof[0][0]+.13,winBase],[profile.roof[1][0]+.1,winY],[ -.08,winY],[-.08,winBase]],.603);
+  sidePane([[.03,winBase],[.03,winY],[profile.roof[2][0]-.08,winY],[profile.roof[3][0]-.12,winBase]],.603);
   // Cabin interior, seats, dashboard and steering wheel visible through glazing.
   box(-.18,1.48,.05,.92,.16,.72,dark);
   for(const x of [-.42,.34]){
@@ -85,21 +99,26 @@ function buildCar(){
   box(-2.16,1.18,-.53,.06,.2,.17,tailMat);
   box(-2.17,.94,0,.14,.13,1.05,dark);
   // Wheels: tire sidewalls, alloy spokes, brake rotors and red calipers.
-  for(const x of [-1.35,1.35]){
+  for(const x of profile.axles){
     const group=new THREE.Group();group.position.set(x,.79,.64);carRoot.add(group);
-    const tire=new THREE.Mesh(new THREE.CylinderGeometry(.51,.51,.3,40,1),rubber);tire.rotation.x=Math.PI/2;tire.castShadow=true;group.add(tire);
-    const sidewall=new THREE.Mesh(new THREE.TorusGeometry(.405,.055,10,40),rubber);sidewall.position.z=.158;group.add(sidewall);
-    const rotor=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.035,32),brakeMat);rotor.rotation.x=Math.PI/2;rotor.position.z=.17;group.add(rotor);
-    const rim=new THREE.Mesh(new THREE.CylinderGeometry(.285,.285,.32,32),rimMat);rim.rotation.x=Math.PI/2;group.add(rim);
+    const tire=new THREE.Mesh(new THREE.CylinderGeometry(profile.wheel,profile.wheel,.3,40,1),rubber);tire.rotation.x=Math.PI/2;tire.castShadow=true;group.add(tire);
+    const sidewall=new THREE.Mesh(new THREE.TorusGeometry(profile.wheel*.79,.055,10,40),rubber);sidewall.position.z=.158;group.add(sidewall);
+    const rotor=new THREE.Mesh(new THREE.CylinderGeometry(profile.wheel*.62,.32,.035,32),brakeMat);rotor.rotation.x=Math.PI/2;rotor.position.z=.17;group.add(rotor);
+    const rim=new THREE.Mesh(new THREE.CylinderGeometry(profile.wheel*.55,.285,.32,32),rimMat);rim.rotation.x=Math.PI/2;group.add(rim);
     const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.34,20),chrome);hub.rotation.x=Math.PI/2;group.add(hub);
     for(let k=0;k<10;k++){const spoke=new THREE.Mesh(new THREE.BoxGeometry(.045,.43,.045),chrome);spoke.rotation.z=k*Math.PI/5;spoke.position.z=.18;group.add(spoke)}
     const caliper=new THREE.Mesh(new THREE.BoxGeometry(.12,.25,.09),caliperMat);caliper.position.set(.22,.06,.2);group.add(caliper);
     wheels.push(group);
-    const springMesh=coil(new THREE.Vector3(x,.96,.78),new THREE.Vector3(x*.86,1.48,.78),0xd8bd65);carRoot.add(springMesh);springs.push(springMesh);
+    const springMesh=coil(new THREE.Vector3(x,.96,.78),new THREE.Vector3(x*.86,profile.roof[1][1]>.2&&c.style==='suv'?1.68:1.48,.78),0xd8bd65);carRoot.add(springMesh);springs.push(springMesh);
     const arm=new THREE.Mesh(new THREE.BoxGeometry(.78,.075,.1),dark);arm.position.set(x*.92,1.02,.77);arm.rotation.z=x>0?.16:-.16;carRoot.add(arm);
   }
   // Mirror, roof antenna, exhaust tips and a soft contact shadow.
   box(.77,1.63,.69,.19,.12,.16,paint,-.15);
+  if(c.style==='muscle'||c.style==='super'||c.style==='hyper'){box(-2.22,1.47,.02,.28,.12,.9,paint,.05);box(-2.36,1.39,.02,.08,.2,.9,dark)}
+  if(c.style==='pickup'){box(1.48,1.55,0,1.45,.12,1.08,paint);box(1.5,1.82,-.48,1.35,.5,.08,dark);box(1.5,1.82,.48,1.35,.5,.08,dark);box(2.15,1.82,0,.08,.5,.92,dark)}
+  if(c.style==='suv'){box(-.1,2.51,0,1.7,.07,1.12,dark);box(1.65,1.52,0,.16,.12,1.15,chrome)}
+  if(c.style==='rally'||c.style==='snow'){box(-2.05,1.85,0,.18,.12,1.3,dark);box(-2.2,1.98,0,.12,.07,1.4,paint)}
+  if(c.style==='hyper'){box(1.5,1.45,0,.48,.12,1.3,paint);box(2.15,1.1,0,.12,.12,1.22,dark)}
   box(-.55,2.37,0,.08,.08,.08,dark);
   for(const z of [-.34,.34]){const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.12,16),chrome);exhaust.rotation.x=Math.PI/2;exhaust.position.set(-2.18,.88,z);carRoot.add(exhaust)}
   const under=new THREE.Mesh(new THREE.BoxGeometry(2.95,.13,.86),dark);under.position.set(0,.88,0);carRoot.add(under);
