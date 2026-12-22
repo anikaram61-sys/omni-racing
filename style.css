@@ -16,3 +16,6 @@
 .map-art{height:100px;filter:saturate(1.15)}
 .status span:last-child{font-variant-numeric:tabular-nums}
 @media(max-width:650px){.map-art{height:74px}.car-swatch{height:34px}}
+
+.extra-controls{display:flex;align-items:center;gap:7px}.time-mode{border-color:#697a91;color:#e8eefa;background:#1a2938}.time-mode[aria-pressed="true"]{color:#ffe49a;border-color:#b48d4b;background:#302a22}
+@media(max-width:650px){.extra-controls{gap:4px}.time-mode{padding:7px 8px;font-size:8px}}
