@@ -56,3 +56,5 @@
 /* V0.6 real-time Three.js side-view */
 .canvas-wrap canvas{display:block;width:100%;height:clamp(280px,48vw,560px);aspect-ratio:auto;touch-action:none;background:#8ca9ba}
 @media(max-width:650px){.canvas-wrap canvas{height:clamp(280px,70vw,390px);aspect-ratio:auto}}
+
+.car-stats{color:var(--lime)!important;font-size:8px!important;letter-spacing:.35px;font-weight:700;margin-top:6px!important}
