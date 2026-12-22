@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{'use strict';
 const canvas=document.getElementById('game'),speedEl=document.getElementById('speed'),mapTitle=document.getElementById('mapTitle'),surfaceTag=document.getElementById('surfaceTag');
-const cars=[['Porsha 911','SPORTS COUPE','#d7dce1',305,1.18,'gt'],['Bavaro M4','SPORT SEDAN','#4c91d8',295,1.12,'sedan'],['Mustan GT','MUSCLE COUPE','#d99a43',310,.98,'muscle'],['Lambora Huraka','MID-ENGINE SUPERCAR','#e4c64e',335,1.2,'super'],['Nissar GT-R','AWD PERFORMANCE','#a77be6',320,1.22,'hyper'],['Toyora Supra','TUNER COUPE','#e65a46',290,1.08,'drift'],['Chevra Camara','SPORT HATCH','#cf7545',300,1.0,'hatch'],['Audra R8','OPEN-ROOF GT','#b9c5ce',315,1.17,'roadster'],['Mclaren 720Sx','LONG-TAIL EXOTIC','#a77be6',345,1.24,'wagon'],['Range Rovar Sport','LUXURY SUV','#68a58a',260,1.05,'suv'],['Jeepa Wranglar','OFF-ROAD 4X4','#d4a36a',235,1.08,'rally'],['Dodja Chargar','LARGE PERFORMANCE','#7eb9d5',305,.99,'van'],['Merceda G63','LUXURY 4X4','#c3b9a2',275,1.08,'pickup'],['Land Cruzer 300','FULL-SIZE 4X4','#6d91a8',255,1.06,'dunetruck'],['Ferrara F8','EXOTIC SUPERCAR','#e9a1a7',340,1.23,'snow']].map(a=>({name:a[0],type:a[1],color:a[2],power:a[3],grip:a[4],style:a[5]}));
+const cars=[['Porsha 911','SPORTS COUPE','#d7dce1',305,1.18,'gt'],['Bavaro M4','SPORT SEDAN','#4c91d8',295,1.12,'sedan'],['Mustan GT','MUSCLE COUPE','#d99a43',310,.98,'muscle'],['Lambora Huraka','MID-ENGINE SUPERCAR','#e4c64e',335,1.2,'super'],['Nissar GT-R','AWD PERFORMANCE','#a77be6',320,1.22,'hyper'],['Toyora Supra','TUNER COUPE','#e65a46',290,1.08,'drift'],['Chevra Camara','MUSCLE COUPE','#cf7545',300,1.0,'muscle2'],['Audra R8','MID-ENGINE GT','#b9c5ce',315,1.17,'super2'],['Mclaren 720Sx','EXOTIC HYPERCAR','#a77be6',345,1.24,'hyper2'],['Range Rovar Sport','LUXURY SUV','#68a58a',260,1.05,'suv'],['Jeepa Wranglar','OFF-ROAD 4X4','#d4a36a',235,1.08,'rally'],['Dodja Chargar','PERFORMANCE SEDAN','#7eb9d5',305,.99,'sedan2'],['Merceda G63','LUXURY 4X4','#c3b9a2',275,1.08,'suv2'],['Land Cruzer 300','FULL-SIZE 4X4','#6d91a8',255,1.06,'dunetruck'],['Ferrara F8','EXOTIC SUPERCAR','#e9a1a7',340,1.23,'super3']].map(a=>({name:a[0],type:a[1],color:a[2],power:a[3],grip:a[4],style:a[5]}));
 const maps={city:{title:'City Circuit',tag:'ASPHALT',road:0x343a40,ground:0x344b42,sky:0x7898a8,grip:1},offroad:{title:'Wildlands Run',tag:'DIRT / ROCK',road:0x806044,ground:0x62503d,sky:0xb3916c,grip:.78},snow:{title:'Frostline Pass',tag:'SNOW / ICE',road:0xd8e2e5,ground:0xd5e4e9,sky:0x9bb9c9,grip:.58}};
 let map='city',carIndex=6,isNight=false,keys={gas:false,brake:false,left:false,right:false},speed=0,distance=0,steer=0,last=0,worldTravel=0;
 const scene=new THREE.Scene();scene.background=new THREE.Color(maps[map].sky);scene.fog=new THREE.Fog(maps[map].sky,28,95);
@@ -60,6 +60,13 @@ function buildCar(){
     drift:{body:[[-2.42,.8],[-2.38,1.2],[-1.9,1.48],[-.95,1.55],[-.62,1.98],[.48,1.98],[.96,1.55],[1.95,1.48],[2.42,1.2],[2.44,.82]],roof:[[-.78,1.62],[-.5,1.93],[.42,1.93],[.82,1.62]],wheel:.56,axles:[-1.55,1.55]},
     dunetruck:{body:[[-2.55,.88],[-2.5,1.62],[-1.95,1.85],[-1.18,1.9],[-.82,2.42],[.25,2.42],[.68,1.9],[1.35,1.82],[2.48,1.72],[2.55,.88]],roof:[[-.9,1.98],[-.68,2.36],[.18,2.36],[.48,1.98]],wheel:.64,axles:[-1.62,1.62]}
   };
+  const variant=(base,sx,sy,roofX=1)=>({...base,body:base.body.map(([x,y])=>[x*sx,y*sy]),roof:base.roof.map(([x,y])=>[x*roofX,y*sy])});
+  profiles.muscle2=variant(profiles.muscle,1.04,.98,1.02);
+  profiles.super2=variant(profiles.super,.94,.96,.9);
+  profiles.hyper2=variant(profiles.hyper,1.06,.94,1.08);
+  profiles.sedan2=variant(profiles.sedan,1.04,1.02,1.02);
+  profiles.suv2=variant(profiles.suv,1.02,1.08,1.04);
+  profiles.super3=variant(profiles.super,1.02,1.03,1.04);
   const profile=profiles[c.style]||profiles.hatch;
   const paint=new THREE.MeshPhysicalMaterial({color:new THREE.Color(c.color),roughness:.22,metalness:.72,clearcoat:1,clearcoatRoughness:.12});
   const dark=mat(0x10161b,.42,.35),rubber=mat(0x111315,.94),chrome=mat(0xb9c6cc,.2,.9);
