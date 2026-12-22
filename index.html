@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#10151d">
+  <title>Omni Racing — Suspension Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Omni Racing home"><span class="brand-mark">OR</span><span>OMNI <b>RACING</b><small>PHYSICS PLAYGROUND · V0.1</small></span></a>
+      <div class="top-actions"><span class="live-dot"></span><span>PROTOTYPE</span></div>
+    </header>
+    <section class="intro">
+      <div><p class="eyebrow">SIDE-VIEW RACING · INDEPENDENT SUSPENSION</p><h1>Feel every <em>surface.</em></h1><p class="sub">A first drive focused on suspension travel, body roll and terrain response.</p></div>
+      <div class="version">BUILD <b>001</b></div>
+    </section>
+    <section class="game-card">
+      <div class="game-head"><div><span class="eyebrow">TEST TRACK</span><h2 id="mapTitle">City Circuit</h2></div><div class="status"><span id="surfaceTag">ASPHALT</span><span id="speed">0 KM/H</span></div></div>
+      <div class="canvas-wrap"><canvas id="game" aria-label="Side view car racing game"></canvas><div class="canvas-hint" id="hint">HOLD GAS TO DRIVE · RELEASE TO COAST</div></div>
+      <div class="controls">
+        <div class="control-group"><button id="brake" class="drive-btn secondary" aria-label="Brake">◀ <span>BRAKE</span></button><button id="gas" class="drive-btn primary" aria-label="Accelerate">▶ <span>GAS</span></button></div>
+        <div class="control-note">Keyboard: A / D or ← / →</div>
+        <button id="reset" class="reset">↻ RESET</button>
+      </div>
+    </section>
+    <section class="garage">
+      <div class="section-head"><div><p class="eyebrow">YOUR GARAGE</p><h2>Choose your machine</h2></div><span class="count">10 VEHICLES</span></div>
+      <div class="car-grid" id="carGrid"></div>
+    </section>
+    <section class="maps">
+      <div class="section-head"><div><p class="eyebrow">THREE WORLDS</p><h2>Pick your terrain</h2></div></div>
+      <div class="map-grid">
+        <button class="map-card selected" data-map="city"><span class="map-art city-art"></span><span class="map-info"><b>01 / CITY</b><small>Asphalt · bumps · ramps</small></span><span class="map-arrow">↗</span></button>
+        <button class="map-card" data-map="offroad"><span class="map-art dirt-art"></span><span class="map-info"><b>02 / WILDLANDS</b><small>Dirt · mud · rocks</small></span><span class="map-arrow">↗</span></button>
+        <button class="map-card" data-map="snow"><span class="map-art snow-art"></span><span class="map-info"><b>03 / FROSTLINE</b><small>Snow · ice · frozen bumps</small></span><span class="map-arrow">↗</span></button>
+      </div>
+    </section>
+    <footer><span>OMNI RACING</span><span>EARLY PHYSICS BUILD · MORE TRACKS AHEAD</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
