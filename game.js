@@ -3,20 +3,20 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const speedEl=document.getElementById('speed'),mapTitle=document.getElementById('mapTitle'),surfaceTag=document.getElementById('surfaceTag');
 const cars=[
- {name:'City Hatch',type:'CITY / FWD',color:'#f05b48',mass:980,power:5100,spring:11800,damp:1450,travel:25,grip:1.08,wheel:13},
- {name:'Street Sedan',type:'SPORT / RWD',color:'#4c91d8',mass:1320,power:6200,spring:14500,damp:1750,travel:23,grip:1.12,wheel:14},
- {name:'Muscle V8',type:'MUSCLE / RWD',color:'#d99a43',mass:1680,power:8500,spring:17500,damp:2100,travel:20,grip:1.02,wheel:15},
- {name:'Sport GT',type:'GT / AWD',color:'#d7dce1',mass:1450,power:7900,spring:19000,damp:2200,travel:19,grip:1.2,wheel:14},
- {name:'Super GT',type:'SUPERCAR / AWD',color:'#e4c64e',mass:1510,power:9600,spring:21500,damp:2450,travel:17,grip:1.25,wheel:14},
- {name:'Hyper R',type:'HYPER / AWD',color:'#a77be6',mass:1390,power:11200,spring:23500,damp:2600,travel:16,grip:1.3,wheel:14},
- {name:'Rally X',type:'RALLY / AWD',color:'#f1f0e9',mass:1280,power:7600,spring:12500,damp:1250,travel:34,grip:1.18,wheel:14},
- {name:'Desert 4x4',type:'OFF-ROAD / 4WD',color:'#d4a36a',mass:1980,power:7200,spring:10500,damp:1050,travel:43,grip:1.1,wheel:17},
- {name:'Offroad Pickup',type:'PICKUP / 4WD',color:'#68a58a',mass:2240,power:8000,spring:13200,damp:1400,travel:39,grip:1.08,wheel:17},
- {name:'Snow Rally',type:'RALLY / AWD',color:'#7eb9d5',mass:1360,power:7300,spring:13800,damp:1450,travel:31,grip:1.24,wheel:14}
+ {name:'City Hatch',type:'CITY / FWD',color:'#f05b48',mass:980,power:5100,spring:118000,damp:1450,travel:25,grip:1.08,wheel:13},
+ {name:'Street Sedan',type:'SPORT / RWD',color:'#4c91d8',mass:1320,power:6200,spring:145000,damp:1750,travel:23,grip:1.12,wheel:14},
+ {name:'Muscle V8',type:'MUSCLE / RWD',color:'#d99a43',mass:1680,power:8500,spring:175000,damp:2100,travel:20,grip:1.02,wheel:15},
+ {name:'Sport GT',type:'GT / AWD',color:'#d7dce1',mass:1450,power:7900,spring:190000,damp:2200,travel:19,grip:1.2,wheel:14},
+ {name:'Super GT',type:'SUPERCAR / AWD',color:'#e4c64e',mass:1510,power:9600,spring:215000,damp:2450,travel:17,grip:1.25,wheel:14},
+ {name:'Hyper R',type:'HYPER / AWD',color:'#a77be6',mass:1390,power:11200,spring:235000,damp:2600,travel:16,grip:1.3,wheel:14},
+ {name:'Rally X',type:'RALLY / AWD',color:'#f1f0e9',mass:1280,power:7600,spring:125000,damp:1250,travel:34,grip:1.18,wheel:14},
+ {name:'Desert 4x4',type:'OFF-ROAD / 4WD',color:'#d4a36a',mass:1980,power:7200,spring:105000,damp:1050,travel:43,grip:1.1,wheel:17},
+ {name:'Offroad Pickup',type:'PICKUP / 4WD',color:'#68a58a',mass:2240,power:8000,spring:132000,damp:1400,travel:39,grip:1.08,wheel:17},
+ {name:'Snow Rally',type:'RALLY / AWD',color:'#7eb9d5',mass:1360,power:7300,spring:138000,damp:1450,travel:31,grip:1.24,wheel:14}
 ];
 const maps={city:{title:'City Circuit',tag:'ASPHALT',base:390,amp:9,rough:0.22,grip:1.05,sky:'#263c4b',ground:'#303b43',accent:'#e5b95e'},offroad:{title:'Wildlands Run',tag:'DIRT / MUD / ROCK',base:390,amp:35,rough:1.5,grip:.76,sky:'#8a755e',ground:'#564334',accent:'#b5a078'},snow:{title:'Frostline Pass',tag:'SNOW / ICE',base:390,amp:24,rough:.85,grip:.55,sky:'#7896a8',ground:'#d8e6eb',accent:'#ffffff'}};
 let map='city',carIndex=6,keys={gas:false,brake:false},terrain=[],cameraX=0,last=0,player,aiX=0;
-function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);if(!player)reset();} 
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);Object.values(maps).forEach(m=>m.base=r.height*.72);if(!player)reset();} 
 function terrainY(x){const i=Math.floor(x/35),f=x/35-i;const a=terrain[Math.max(0,Math.min(terrain.length-1,i))]??390,b=terrain[Math.max(0,Math.min(terrain.length-1,i+1))]??a;const s=f*f*(3-2*f);return a+(b-a)*s}
 function makeTerrain(){terrain=[];const m=maps[map];let y=m.base;for(let i=0;i<800;i++){let wave=Math.sin(i*.22)*m.amp*.45+Math.sin(i*.071)*m.amp*.55;let bump=(Math.random()-.5)*m.rough*12;if(map==='city')bump=(i%21===12?10:0)+(Math.random()-.5)*2; if(map==='offroad'&&i%27===15)bump+=25;if(map==='snow'&&i%33===18)bump+=15;y=m.base+wave+bump;terrain.push(y)}}
 function reset(){makeTerrain();player={x:170,y:terrainY(170)-65,vx:0,vy:0,angle:0,av:0,rot:0,wheels:[{spin:0},{spin:0}]};cameraX=0;aiX=55}
@@ -27,7 +27,7 @@ function point(x,y,a,lx,ly){return{x:x+lx*Math.cos(a)-ly*Math.sin(a),y:y+lx*Math
 function physics(dt){const c=cars[carIndex],m=maps[map],p=player;dt=Math.min(dt,.025);const sub=3,h=dt/sub;for(let s=0;s<sub;s++){
  let forceX=0,forceY=c.mass*9.8,torque=0;
  const wheelBase=78,anchorY=7,rest=35;
- p.wheels.forEach((w,i)=>{const lx=i===0?-wheelBase/2:wheelBase/2;const anchor=point(p.x,p.y,p.angle,lx,anchorY);const ground=terrainY(anchor.x);const wheelY=ground-12;const dx=wheelY-anchor.y;const verticalVelocity=p.vy+p.av*lx;const compression=Math.max(-c.travel,Math.min(c.travel,dx-rest));const springForce=Math.max(-c.spring*c.travel/1000,Math.min(c.spring*c.travel/1000,c.spring*compression/1000-c.damp*verticalVelocity));forceY-=springForce;torque+=-lx*springForce;const wheelWorld=point(p.x,p.y,p.angle,lx,anchorY+rest);const slope=(terrainY(anchor.x+8)-terrainY(anchor.x-8))/16;const traction=(keys.gas?c.power:0)-(keys.brake?c.power*.8:0);const rolling=-p.vx*180;const fx=(traction+rolling)*m.grip*c.grip/Math.max(1,c.mass/1000);forceX+=fx/2;torque+=-Math.sin(p.angle)*fx*lx*.04;w.spin+=p.vx/12;});
+ p.wheels.forEach((w,i)=>{const lx=i===0?-wheelBase/2:wheelBase/2;const anchor=point(p.x,p.y,p.angle,lx,anchorY);const ground=terrainY(anchor.x);const wheelY=ground-12;const dx=wheelY-anchor.y;const verticalVelocity=p.vy+p.av*lx;const compression=Math.max(-c.travel,Math.min(c.travel,rest-dx));const springForce=Math.max(-c.spring*c.travel/1000,Math.min(c.spring*c.travel/1000,c.spring*compression/1000+c.damp*verticalVelocity/100));forceY-=springForce;torque+=-lx*springForce;const wheelWorld=point(p.x,p.y,p.angle,lx,anchorY+rest);const slope=(terrainY(anchor.x+8)-terrainY(anchor.x-8))/16;const traction=(keys.gas?c.power:0)-(keys.brake?c.power*.8:0);const rolling=-p.vx*180;const fx=(traction+rolling)*m.grip*c.grip/Math.max(1,c.mass/1000);forceX+=fx/2;torque+=-Math.sin(p.angle)*fx*lx*.04;w.spin+=p.vx/12;});
  if(keys.brake&&!keys.gas)forceX-=p.vx*900;
  forceX-=p.vx*55;forceY-=p.vy*45;p.vx+=forceX/c.mass*h*100;p.vy+=forceY/c.mass*h*100;p.av+=(torque/(c.mass*0.006))*h*.00075;p.av*=.997;p.x+=p.vx*h;p.y+=p.vy*h;p.angle+=p.av*h;
  const floor=terrainY(p.x);if(p.y>floor-43){p.y=floor-43;if(p.vy>0)p.vy*=-.12;p.av*=.94}
