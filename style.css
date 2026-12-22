@@ -19,3 +19,22 @@
 
 .extra-controls{display:flex;align-items:center;gap:7px}.time-mode{border-color:#697a91;color:#e8eefa;background:#1a2938}.time-mode[aria-pressed="true"]{color:#ffe49a;border-color:#b48d4b;background:#302a22}
 @media(max-width:650px){.extra-controls{gap:4px}.time-mode{padding:7px 8px;font-size:8px}}
+
+/* V0.4 - third-person pseudo-3D racing view */
+.canvas-wrap canvas{aspect-ratio:16/9;background:#152838;filter:saturate(1.13) contrast(1.06)}
+.canvas-hint{z-index:2;background:#07121d88;padding:7px 9px;border-radius:4px;backdrop-filter:blur(4px)}
+.controls{gap:10px}
+.control-group{gap:6px;align-items:center}
+.steer-btn{min-width:42px;width:42px;padding:10px 0;font-size:17px}
+.drive-btn{min-width:72px}
+@media(max-width:650px){
+ .canvas-wrap canvas{aspect-ratio:4/3}
+ .controls{height:auto;min-height:70px;flex-wrap:wrap;padding:9px;justify-content:center;gap:7px}
+ .control-group{width:100%;justify-content:center;gap:7px}
+ .drive-btn{min-width:68px;padding:11px 8px}
+ .steer-btn{min-width:42px;width:42px}
+ .control-note{display:none}
+ .extra-controls{position:absolute;right:9px;top:8px;z-index:3}
+ .canvas-wrap{position:relative}
+ .canvas-hint{font-size:7px;bottom:8px;left:8px}
+}
