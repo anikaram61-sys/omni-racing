@@ -4,22 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#10151d">
-  <title>Omni Racing — Suspension Lab</title>
+  <title>Omni Racing — Side 3D</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Omni Racing home"><span class="brand-mark">OR</span><span>OMNI <b>RACING</b><small>3D CHASE CAMERA · V0.5</small></span></a>
+      <a class="brand" href="#" aria-label="Omni Racing home"><span class="brand-mark">OR</span><span>OMNI <b>RACING</b><small>SIDE 3D · V0.6</small></span></a>
       <div class="top-actions"><span class="live-dot"></span><span>PROTOTYPE</span></div>
     </header>
     <section class="intro">
-      <div><p class="eyebrow">CHASE CAMERA · VISUAL UPGRADE</p><h1>Own the <em>road.</em></h1><p class="sub">Sharper cars, richer lighting and more detailed roads across three terrains.</p></div>
-      <div class="version">BUILD <b>004</b></div>
+      <div><p class="eyebrow">TRUE 3D SIDE VIEW · SUSPENSION</p><h1>Own the <em>road.</em></h1><p class="sub">Drive from the side in a real-time 3D world with visible wheels and suspension.</p></div>
+      <div class="version">BUILD <b>006</b></div>
     </section>
     <section class="game-card">
       <div class="game-head"><div><span class="eyebrow">TEST TRACK</span><h2 id="mapTitle">City Circuit</h2></div><div class="status"><span id="surfaceTag">ASPHALT</span><span id="speed">0 KM/H</span></div></div>
-      <div class="canvas-wrap"><canvas id="game" aria-label="Pseudo 3D third person car racing game"></canvas><div class="canvas-hint" id="hint">HOLD GAS TO DRIVE · RELEASE TO COAST</div></div>
+      <div class="canvas-wrap"><canvas id="game" aria-label="Three-dimensional side-view racing game"></canvas><div class="canvas-hint" id="hint">HOLD GAS TO DRIVE · RELEASE TO COAST</div></div>
       <div class="controls">
         <div class="control-group"><button id="steerLeft" class="drive-btn secondary steer-btn" aria-label="Steer left">◀</button><button id="brake" class="drive-btn secondary" aria-label="Brake">BRAKE</button><button id="gas" class="drive-btn primary" aria-label="Accelerate">GAS</button><button id="steerRight" class="drive-btn secondary steer-btn" aria-label="Steer right">▶</button></div>
         <div class="control-note">Steer: A / D · Gas: W · Brake: S</div>
@@ -40,6 +40,6 @@
     </section>
     <footer><span>OMNI RACING</span><span>EARLY PHYSICS BUILD · MORE TRACKS AHEAD</span></footer>
   </main>
-  <script src="game.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
