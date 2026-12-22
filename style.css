@@ -38,3 +38,5 @@
  .canvas-wrap{position:relative}
  .canvas-hint{font-size:7px;bottom:8px;left:8px}
 }
+
+@media(max-width:650px){.extra-controls{position:static;right:auto;top:auto;justify-content:center}.controls{position:relative}.canvas-hint{pointer-events:none}}
