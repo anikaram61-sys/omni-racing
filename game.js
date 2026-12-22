@@ -1,0 +1,51 @@
+(() => {
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const speedEl=document.getElementById('speed'),mapTitle=document.getElementById('mapTitle'),surfaceTag=document.getElementById('surfaceTag');
+const cars=[
+ {name:'City Hatch',type:'CITY / FWD',color:'#f05b48',mass:980,power:5100,spring:11800,damp:1450,travel:25,grip:1.08,wheel:13},
+ {name:'Street Sedan',type:'SPORT / RWD',color:'#4c91d8',mass:1320,power:6200,spring:14500,damp:1750,travel:23,grip:1.12,wheel:14},
+ {name:'Muscle V8',type:'MUSCLE / RWD',color:'#d99a43',mass:1680,power:8500,spring:17500,damp:2100,travel:20,grip:1.02,wheel:15},
+ {name:'Sport GT',type:'GT / AWD',color:'#d7dce1',mass:1450,power:7900,spring:19000,damp:2200,travel:19,grip:1.2,wheel:14},
+ {name:'Super GT',type:'SUPERCAR / AWD',color:'#e4c64e',mass:1510,power:9600,spring:21500,damp:2450,travel:17,grip:1.25,wheel:14},
+ {name:'Hyper R',type:'HYPER / AWD',color:'#a77be6',mass:1390,power:11200,spring:23500,damp:2600,travel:16,grip:1.3,wheel:14},
+ {name:'Rally X',type:'RALLY / AWD',color:'#f1f0e9',mass:1280,power:7600,spring:12500,damp:1250,travel:34,grip:1.18,wheel:14},
+ {name:'Desert 4x4',type:'OFF-ROAD / 4WD',color:'#d4a36a',mass:1980,power:7200,spring:10500,damp:1050,travel:43,grip:1.1,wheel:17},
+ {name:'Offroad Pickup',type:'PICKUP / 4WD',color:'#68a58a',mass:2240,power:8000,spring:13200,damp:1400,travel:39,grip:1.08,wheel:17},
+ {name:'Snow Rally',type:'RALLY / AWD',color:'#7eb9d5',mass:1360,power:7300,spring:13800,damp:1450,travel:31,grip:1.24,wheel:14}
+];
+const maps={city:{title:'City Circuit',tag:'ASPHALT',base:390,amp:9,rough:0.22,grip:1.05,sky:'#263c4b',ground:'#303b43',accent:'#e5b95e'},offroad:{title:'Wildlands Run',tag:'DIRT / MUD / ROCK',base:390,amp:35,rough:1.5,grip:.76,sky:'#8a755e',ground:'#564334',accent:'#b5a078'},snow:{title:'Frostline Pass',tag:'SNOW / ICE',base:390,amp:24,rough:.85,grip:.55,sky:'#7896a8',ground:'#d8e6eb',accent:'#ffffff'}};
+let map='city',carIndex=6,keys={gas:false,brake:false},terrain=[],cameraX=0,last=0,player,aiX=0;
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);if(!player)reset();} 
+function terrainY(x){const i=Math.floor(x/35),f=x/35-i;const a=terrain[Math.max(0,Math.min(terrain.length-1,i))]??390,b=terrain[Math.max(0,Math.min(terrain.length-1,i+1))]??a;const s=f*f*(3-2*f);return a+(b-a)*s}
+function makeTerrain(){terrain=[];const m=maps[map];let y=m.base;for(let i=0;i<800;i++){let wave=Math.sin(i*.22)*m.amp*.45+Math.sin(i*.071)*m.amp*.55;let bump=(Math.random()-.5)*m.rough*12;if(map==='city')bump=(i%21===12?10:0)+(Math.random()-.5)*2; if(map==='offroad'&&i%27===15)bump+=25;if(map==='snow'&&i%33===18)bump+=15;y=m.base+wave+bump;terrain.push(y)}}
+function reset(){makeTerrain();player={x:170,y:terrainY(170)-65,vx:0,vy:0,angle:0,av:0,rot:0,wheels:[{spin:0},{spin:0}]};cameraX=0;aiX=55}
+function selectCar(i){carIndex=i;document.querySelectorAll('.car-card').forEach((el,n)=>el.classList.toggle('selected',n===i));reset()}
+function selectMap(m){map=m;document.querySelectorAll('.map-card').forEach(el=>el.classList.toggle('selected',el.dataset.map===m));mapTitle.textContent=maps[m].title;surfaceTag.textContent=maps[m].tag;reset()}
+function buildGarage(){const grid=document.getElementById('carGrid');grid.innerHTML='';cars.forEach((c,i)=>{const b=document.createElement('button');b.className='car-card'+(i===carIndex?' selected':'');b.innerHTML='<span class="car-swatch"><i class="mini-car" style="--car:'+c.color+'"></i></span><b>'+String(i+1).padStart(2,'0')+' / '+c.name+'</b><small>'+c.type+'</small>';b.addEventListener('click',()=>selectCar(i));grid.appendChild(b)})}
+function point(x,y,a,lx,ly){return{x:x+lx*Math.cos(a)-ly*Math.sin(a),y:y+lx*Math.sin(a)+ly*Math.cos(a)}}
+function physics(dt){const c=cars[carIndex],m=maps[map],p=player;dt=Math.min(dt,.025);const sub=3,h=dt/sub;for(let s=0;s<sub;s++){
+ let forceX=0,forceY=c.mass*9.8,torque=0;
+ const wheelBase=78,anchorY=7,rest=35;
+ p.wheels.forEach((w,i)=>{const lx=i===0?-wheelBase/2:wheelBase/2;const anchor=point(p.x,p.y,p.angle,lx,anchorY);const ground=terrainY(anchor.x);const wheelY=ground-12;const dx=wheelY-anchor.y;const verticalVelocity=p.vy+p.av*lx;const compression=Math.max(-c.travel,Math.min(c.travel,dx-rest));const springForce=Math.max(-c.spring*c.travel/1000,Math.min(c.spring*c.travel/1000,c.spring*compression/1000-c.damp*verticalVelocity));forceY-=springForce;torque+=-lx*springForce;const wheelWorld=point(p.x,p.y,p.angle,lx,anchorY+rest);const slope=(terrainY(anchor.x+8)-terrainY(anchor.x-8))/16;const traction=(keys.gas?c.power:0)-(keys.brake?c.power*.8:0);const rolling=-p.vx*180;const fx=(traction+rolling)*m.grip*c.grip/Math.max(1,c.mass/1000);forceX+=fx/2;torque+=-Math.sin(p.angle)*fx*lx*.04;w.spin+=p.vx/12;});
+ if(keys.brake&&!keys.gas)forceX-=p.vx*900;
+ forceX-=p.vx*55;forceY-=p.vy*45;p.vx+=forceX/c.mass*h*100;p.vy+=forceY/c.mass*h*100;p.av+=(torque/(c.mass*0.006))*h*.00075;p.av*=.997;p.x+=p.vx*h;p.y+=p.vy*h;p.angle+=p.av*h;
+ const floor=terrainY(p.x);if(p.y>floor-43){p.y=floor-43;if(p.vy>0)p.vy*=-.12;p.av*=.94}
+ p.x=Math.max(100,p.x);if(p.y>700){p.y=terrainY(p.x)-60;p.vy=0}
+ }
+ cameraX=Math.max(0,p.x-260);speedEl.textContent=Math.round(Math.abs(p.vx)*.72)+' KM/H';
+}
+function drawCar(x,y,a,c,scale=1,ghost=false){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(scale,scale);ctx.globalAlpha=ghost?.55:1;ctx.fillStyle='#111820';ctx.beginPath();ctx.ellipse(0,22,57,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=c.color;ctx.strokeStyle='#202a32';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-56,7);ctx.lineTo(-49,-8);ctx.lineTo(-27,-13);ctx.lineTo(-13,-31);ctx.quadraticCurveTo(-8,-37,4,-37);ctx.lineTo(28,-34);ctx.lineTo(45,-14);ctx.lineTo(55,-9);ctx.lineTo(59,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#a9c8d6';ctx.beginPath();ctx.moveTo(-19,-15);ctx.lineTo(-8,-31);ctx.lineTo(3,-31);ctx.lineTo(8,-15);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(12,-30);ctx.lineTo(25,-27);ctx.lineTo(36,-15);ctx.lineTo(12,-15);ctx.closePath();ctx.fill();ctx.fillStyle='#e7edf0';ctx.fillRect(44,-5,9,4);ctx.fillStyle='#fa5d4d';ctx.fillRect(-54,-5,5,5);[-37,37].forEach((wx,i)=>{const w=player.wheels[i];const comp=terrainY((x-cameraX)+wx)-y-19;ctx.save();ctx.translate(wx,Math.max(9,Math.min(34,comp*.22+20)));ctx.strokeStyle='#c2ccd0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(0,-5);ctx.stroke();ctx.strokeStyle='#6b7880';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-3,-14);ctx.lineTo(3,-10);ctx.lineTo(-3,-6);ctx.stroke();ctx.rotate(w.spin);ctx.fillStyle='#11161b';ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#77838c';ctx.beginPath();ctx.arc(0,0,6,0,Math.PI*2);ctx.fill();ctx.restore()});ctx.restore()}
+function render(){const w=canvas.clientWidth,h=canvas.clientHeight,m=maps[map];ctx.clearRect(0,0,w,h);const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,m.sky);sky.addColorStop(1,map==='snow'?'#b9cbd4':'#17232d');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ // distant scenery
+ ctx.save();ctx.translate(-cameraX*.22,0);if(map==='city'){for(let i=0;i<18;i++){let x=i*150;let bh=75+(i*37%85);ctx.fillStyle=i%2?'#40505a':'#344650';ctx.fillRect(x,terrainY(x)-bh-90,95,bh);ctx.fillStyle='#d5c58a66';for(let j=0;j<4;j++)ctx.fillRect(x+12+j*18,terrainY(x)-bh-75,7,9)}}else{for(let i=0;i<24;i++){let x=i*125;ctx.fillStyle=map==='snow'?'#d7e4e8':'#4c4a3e';ctx.beginPath();ctx.moveTo(x,terrainY(x)-90);ctx.lineTo(x+65,terrainY(x)-190-(i%3)*20);ctx.lineTo(x+135,terrainY(x)-90);ctx.fill();if(map==='snow'){ctx.fillStyle='#f6fbff';ctx.beginPath();ctx.moveTo(x+65,terrainY(x)-190-(i%3)*20);ctx.lineTo(x+45,terrainY(x)-145);ctx.lineTo(x+82,terrainY(x)-151);ctx.fill()}}}ctx.restore();
+ ctx.beginPath();ctx.moveTo(0,h);for(let sx=0;sx<=w;sx+=5)ctx.lineTo(sx,terrainY(sx+cameraX));ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=m.ground;ctx.fill();ctx.strokeStyle=map==='snow'?'#f4fbff':map==='city'?'#b3b9b8':'#c09a69';ctx.lineWidth=4;ctx.stroke();
+ for(let sx=0;sx<w;sx+=35){let wx=sx+cameraX,gy=terrainY(wx);if(map==='city'){ctx.fillStyle='#d9d4bd';ctx.fillRect(sx,gy+20,18,3)}else if(map==='offroad'&&Math.sin(wx*.11)>.65){ctx.fillStyle='#7d7568';ctx.beginPath();ctx.ellipse(sx,gy+5,7,4,0,0,Math.PI*2);ctx.fill()}else if(map==='snow'){ctx.fillStyle='#fff9';ctx.fillRect(sx,gy+10,20,2)}}
+ const ai={...player,x:player.x+Math.max(150,aiX),y:terrainY(player.x+aiX)-60};drawCar(ai.x-cameraX,ai.y,0,{...cars[1],color:'#aeb9c4'},.82,true);drawCar(player.x-cameraX,player.y,player.angle,cars[carIndex]);
+ // suspension status
+ ctx.fillStyle='#081018aa';ctx.fillRect(w-146,12,132,42);ctx.fillStyle='#c8f05a';ctx.font='700 9px DM Sans';ctx.fillText('SUSPENSION LOAD',w-135,27);ctx.fillStyle='#eaf0f3';ctx.font='700 15px Barlow Condensed';ctx.fillText(cars[carIndex].travel+' MM TRAVEL',w-135,45);
+}
+function loop(t){const dt=(t-last)/1000||0;last=t;physics(dt);render();requestAnimationFrame(loop)}
+function bindHold(id,key){const el=document.getElementById(id);const down=e=>{e.preventDefault();keys[key]=true;el.classList.add('active')},up=e=>{e.preventDefault();keys[key]=false;el.classList.remove('active')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up))}
+bindHold('gas','gas');bindHold('brake','brake');document.getElementById('reset').addEventListener('click',reset);document.querySelectorAll('.map-card').forEach(b=>b.addEventListener('click',()=>selectMap(b.dataset.map)));window.addEventListener('keydown',e=>{if(['ArrowRight','d','D'].includes(e.key))keys.gas=true;if(['ArrowLeft','a','A'].includes(e.key))keys.brake=true});window.addEventListener('keyup',e=>{if(['ArrowRight','d','D'].includes(e.key))keys.gas=false;if(['ArrowLeft','a','A'].includes(e.key))keys.brake=false});window.addEventListener('blur',()=>keys={gas:false,brake:false});buildGarage();reset();new ResizeObserver(resize).observe(canvas);requestAnimationFrame(loop);
+})();
