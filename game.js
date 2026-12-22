@@ -11,8 +11,16 @@ scene.add(new THREE.HemisphereLight(0xcfe8ff,0x4b3b2b,2.1));
 const sun=new THREE.DirectionalLight(0xffedcf,3.2);sun.position.set(-5,12,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-12;scene.add(sun);
 const fill=new THREE.DirectionalLight(0x9bcaff,1.25);fill.position.set(5,5,-8);scene.add(fill);
 const mat=(color,rough=.7,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const groundMat=mat(maps[map].ground),roadMat=mat(maps[map].road,.88),lineMat=mat(0xece7d4,.7),rubberMat=mat(0x101419,.92),rimMat=mat(0x9ba8b1,.28,.8),glassMat=new THREE.MeshPhysicalMaterial({color:0x9fc3d6,roughness:.16,metalness:.28,transparent:true,opacity:.76});
-const ground=new THREE.Mesh(new THREE.BoxGeometry(180,1.1,28),groundMat);ground.position.set(0,-.8,-1);ground.receiveShadow=true;scene.add(ground);
+function makeGrainTexture(){
+  const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');
+  ctx.fillStyle='#b8b8b8';ctx.fillRect(0,0,512,512);
+  for(let i=0;i<10500;i++){const v=90+Math.random()*125;ctx.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.22)+')';const s=Math.random()*2.2+.3;ctx.fillRect(Math.random()*512,Math.random()*512,s,s)}
+  for(let i=0;i<180;i++){ctx.strokeStyle='rgba(35,38,40,.12)';ctx.lineWidth=Math.random()*1.5+.3;ctx.beginPath();const x=Math.random()*512,y=Math.random()*512;ctx.moveTo(x,y);ctx.lineTo(x+(Math.random()-.5)*35,y+(Math.random()-.5)*12);ctx.stroke()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const roadGrain=makeGrainTexture();
+const groundMat=mat(maps[map].ground),roadMat=mat(maps[map].road,.96),lineMat=mat(0xece7d4,.7),rubberMat=mat(0x101419,.92),rimMat=mat(0x9ba8b1,.28,.8),glassMat=new THREE.MeshPhysicalMaterial({color:0x9fc3d6,roughness:.16,metalness:.28,transparent:true,opacity:.76});
+roadMat.map=roadGrain;roadMat.bumpMap=roadGrain;roadMat.bumpScale=.035;roadMat.needsUpdate=true;groundMat.map=roadGrain;groundMat.needsUpdate=true;\nconst ground=new THREE.Mesh(new THREE.BoxGeometry(180,1.1,28),groundMat);ground.position.set(0,-.8,-1);ground.receiveShadow=true;scene.add(ground);
 const trackGroup=new THREE.Group();scene.add(trackGroup);const segments=[];
 function createSegment(i){const g=new THREE.Group();const slab=new THREE.Mesh(new THREE.BoxGeometry(13,.42,7.5),roadMat);slab.position.y=.05;slab.castShadow=true;slab.receiveShadow=true;g.add(slab);for(let z of [-3.35,3.35]){const curb=new THREE.Mesh(new THREE.BoxGeometry(13,.18,.28),mat(map==='snow'?0xffffff:map==='offroad'?0xb69a71:0xb8c1c6));curb.position.set(0,.32,z);g.add(curb)}const stripe=new THREE.Mesh(new THREE.BoxGeometry(3,.025,.11),lineMat);stripe.position.set(0,.275,0);g.add(stripe);g.position.x=i*12.7;trackGroup.add(g);segments.push(g)}
 for(let i=0;i<18;i++)createSegment(i);
